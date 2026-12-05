@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# ようつべの純ロジック単体テスト (Kotlin をコンパイルして JVM で実行する)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export JAVA_HOME="${JAVA_HOME:-$HOME/workspace/tools/jdk-21}"
+JAVA_BIN="$JAVA_HOME/bin/java"
+export PATH="$JAVA_HOME/bin:$PATH"
+
+. "$(pwd)/tools/kotlin-env.sh"
+
+OUT_DIR="$(mktemp -d)"
+trap 'rm -rf "$OUT_DIR"' EXIT
+kotlin_compile "$OUT_DIR" "" \
+  app/src/main/java/jp/mabu/youtsube/Channel.kt \
+  app/src/main/java/jp/mabu/youtsube/ChannelLogic.kt \
+  tests/TestMain.kt
+
+"$JAVA_BIN" -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Tokyo -cp "$OUT_DIR:$KOTLIN_STDLIB_JAR" TestMain
