@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# ようつべ - オフライン手動ビルド
+# 🏗️ ようつべ - オフライン手動ビルド
 # Gradle/AGP を使わず、aapt2 + kotlinc + R8/D8 で APK を作る（yoru-clock と同方式）。
 # 依存ライブラリは無し（Android 標準 View + Kotlin 標準ライブラリのみ）のため、
 # Compose 版より工程が少ない。
 #
-# 必要環境: JDK 21 (~/workspace/tools/jdk-21)、Kotlin 2.0.21
+# 💡 必要環境: JDK 21 (~/workspace/tools/jdk-21)、Kotlin 2.0.21
 #           (tools/kotlin-env.sh が解決)、Android SDK (platforms;android-34 /
 #           build-tools;34.0.0、ANDROID_SDK_ROOT / ANDROID_HOME で上書き可)
 set -euo pipefail
@@ -68,7 +68,7 @@ cp "$WORK/app-unsigned.apk" "$WORK/app-with-dex.apk"
 ( cd "$WORK/dex" && zip -q -uj ../app-with-dex.apk classes*.dex )
 "$BUILD_TOOLS/zipalign" -f -p 4 "$WORK/app-with-dex.apk" "$WORK/app-aligned.apk"
 
-# 署名: 既定は同梱の debug.keystore (無ければ自動生成)。
+# 🔐 署名: 既定は同梱の debug.keystore (無ければ自動生成)。
 # 自分の鍵で署名する場合は環境変数で指定する (値はファイルに書かない):
 #   YOUTSUBE_KEYSTORE / YOUTSUBE_KEYSTORE_PASS / YOUTSUBE_KEY_ALIAS / YOUTSUBE_KEY_PASS
 #   (RELEASE_KEYSTORE / RELEASE_KEYSTORE_PASS / RELEASE_KEY_ALIAS / RELEASE_KEY_PASS も可)

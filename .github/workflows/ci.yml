@@ -1,6 +1,6 @@
 name: CI
 
-# Lightweight CI: one job that runs the JVM unit tests and the offline
+# 🧪 Lightweight CI: one job that runs the JVM unit tests and the offline
 # manual APK build, then verifies the APK badging. Runs on pushes to main
 # and on pull requests; documentation-only changes are skipped.
 on:

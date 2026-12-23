@@ -15,9 +15,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
-// ========================================
 // 🏠 メイン画面（チャンネル一覧・検索・ジャンル絞り込み・お気に入り）
-// ========================================
 class MainActivity : Activity() {
 
     private lateinit var listContainer: LinearLayout
@@ -58,7 +56,7 @@ class MainActivity : Activity() {
         }
         root.addView(searchBox)
 
-        // ジャンル絞り込み（すべて + 4ジャンル）
+        // 💡 ジャンル絞り込み（すべて + 4ジャンル）
         val genreRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         addGenreButton(genreRow, "すべて", null)
         for (g in Genre.values()) addGenreButton(genreRow, g.label, g)

@@ -1,10 +1,8 @@
 package jp.mabu.youtsube
 
-// ========================================
 // 📺 チャンネルのデータ定義と内蔵データ
-// ========================================
 
-/** 絞り込み用ジャンル */
+/** 💡 絞り込み用ジャンル */
 enum class Genre(val label: String) {
     YUKKURI("ゆっくり実況"),
     VTUBER("VTuber"),
@@ -12,7 +10,7 @@ enum class Genre(val label: String) {
     JIKKYO("実況"),
 }
 
-/** 収録グループ（出どころ） */
+/** 💡 収録グループ（出どころ） */
 enum class Group(val label: String) {
     MAIN("メイン"),
     YUKKURI_HAKKUTSU("ゆっくり実況 発掘"),
@@ -25,10 +23,10 @@ data class Channel(
     val handle: String,
     val genre: Genre,
     val group: Group,
-    /** 特徴メモ。不確かな情報は入れず、無い場合は空文字にする */
+    /** 💡 特徴メモ。不確かな情報は入れず、無い場合は空文字にする */
     val note: String,
     val playlistId: String,
-    /** そのプレイリスト全体の収録本数（個人別でない場合は null） */
+    /** 💡 そのプレイリスト全体の収録本数（個人別でない場合は null） */
     val playlistVideoCount: Int?,
 ) {
     fun playlistUrl(): String = "https://www.youtube.com/playlist?list=$playlistId"
@@ -36,12 +34,12 @@ data class Channel(
 }
 
 object Channels {
-    // 共通プレイリスト
+    // 💡 共通プレイリスト
     private const val PL_YUKKURI_HAKKUTSU = "PLGgTnw4klxA0"
     private const val PL_VTUBER_HAKKUTSU = "PLCejRPUcdxaI"
 
     val all: List<Channel> = listOf(
-        // ---- メイン6 ----
+        // 📌 メイン6
         Channel("hora-horror", "ほらホラー", "", Genre.YUKKURI, Group.MAIN,
             "ホラーゲームのゆっくり実況。視聴の中心", "PLM-OsOd0GYmU", 41),
         Channel("howaito", "ホワイト", "", Genre.JIKKYO, Group.MAIN,
@@ -54,7 +52,7 @@ object Channels {
             "旧名: 雨水。「少女達のお泊り実況」シリーズ", "PLUyW-mn1-j7w", 42),
         Channel("ziggle", "ziggle", "Ziggru", Genre.JIKKYO, Group.MAIN,
             "DBD / Friday the 13th / Apex など。チャンネル名は Ziggru", "PLagqVHUZHjOg", 41),
-        // ---- ゆっくり実況 発掘 ----
+        // 📌 ゆっくり実況 発掘
         Channel("asdfgame", "asdfgame", "", Genre.YUKKURI, Group.YUKKURI_HAKKUTSU,
             "ホラーゲームのゆっくり実況。FNAF / 青鬼など", PL_YUKKURI_HAKKUTSU, null),
         Channel("kuukai", "ゆっくりクウカイと言う名の生命体", "", Genre.YUKKURI, Group.YUKKURI_HAKKUTSU,
@@ -65,7 +63,7 @@ object Channels {
             "新作ホラーを週2回程度投稿する小さなチャンネル", PL_YUKKURI_HAKKUTSU, null),
         Channel("amapon", "あまポン", "", Genre.YUKKURI, Group.YUKKURI_HAKKUTSU,
             "ホラー専門。まとめ動画が一気見向き（あまみんとは別）", PL_YUKKURI_HAKKUTSU, null),
-        // ---- VTuber 発掘 ----
+        // 📌 VTuber 発掘
         Channel("chibidoki", "chibidoki", "", Genre.VTUBER, Group.VTUBER_HAKKUTSU,
             "VTuber（チビドキ）。ホラー配信は FNAF / The Classrooms など", PL_VTUBER_HAKKUTSU, null),
         Channel("ichinose-uruha", "一ノ瀬うるは", "", Genre.VTUBER, Group.VTUBER_HAKKUTSU,

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ようつべの純ロジック単体テスト (Kotlin をコンパイルして JVM で実行する)
+# 🧪 ようつべの純ロジック単体テスト (Kotlin をコンパイルして JVM で実行する)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export JAVA_HOME="${JAVA_HOME:-$HOME/workspace/tools/jdk-21}"

@@ -11,9 +11,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 
-// ========================================
 // 📄 詳細画面
-// ========================================
 class DetailActivity : Activity() {
 
     companion object { const val EXTRA_ID = "channel_id" }

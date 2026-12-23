@@ -2,9 +2,7 @@ package jp.mabu.youtsube
 
 import android.content.Context
 
-// ========================================
 // ⭐ お気に入りの端末内保存（SharedPreferences）
-// ========================================
 object FavoritesStore {
     private const val PREFS = "favorites"
     private const val KEY_IDS = "favorite_ids"
