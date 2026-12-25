@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- 文書: READMEを英日二本立て化（README.md=英語、README.ja.md=日本語、冒頭に言語切替リンク）。ライセンス節を追加
 - CIがmainへのpushでもキャンセルされていた問題を修正（キャンセルはPRのみ）。文書のみの変更でもCIを実行し、版の検証はAndroidManifestから導出するよう変更
 - 秘密情報スキャン（検出値は表示せず場所と種別のみ）とテスト0件ガードをCI・Releaseへ追加。Releaseにtimeout・同時実行の直列化・成果物欠落時のエラー化・APK版一致検証を追加
 - Dependabot（GitHub Actions）を追加し、actions/checkoutをv7へ更新。JAVA_HOMEの既定パスが無い環境では共有JDK・PATH上のjavaへ退避するよう修正

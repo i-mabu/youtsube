@@ -1,64 +1,75 @@
-# ようつべ
+# Youtsube
 
-| 項目 | 内容 |
+[English](README.md) | [日本語](README.ja.md)
+
+| Item | Detail |
 | --- | --- |
-| バージョン | v1.0.0 |
-| 状態 | ✅ 初版完成（ビルド検証済み、実機確認は未実施） |
-| パッケージ | `jp.mabu.youtsube` |
-| 稼働先 | Android 端末（ローカルアプリ、minSdk 26 / targetSdk 34） |
-| 実装 | Kotlin 2.0.21 + Android 標準 View（手動ビルド、Gradle 不使用） |
+| Version | v1.0.0 |
+| Status | First release complete (build verified; not yet tested on a real device) |
+| Package | `jp.mabu.youtsube` |
+| Runs on | Android devices (local app, minSdk 26 / targetSdk 34) |
+| Implementation | Kotlin 2.0.21 + Android standard Views (manual build, no Gradle) |
 
-YouTuber情報をオフラインで見るためのアプリ。一般YouTuber（ゆっくり実況・ホラーゲーム実況中心）が対象で、VTuber専用の別アプリとは別物。ネットワーク通信は行わず、チャンネル情報はすべてアプリ内蔵データ、お気に入りは端末内に保存する。
+An offline app for browsing YouTuber information, aimed at general YouTubers
+(mainly yukkuri-commentary and horror-game streamers); it is separate from the VTuber-only app.
+It makes no network requests: channel data is bundled in the app and favorites are stored on the device.
+The app UI is in Japanese.
 
-## 機能
+## Features
 
-| 画面 | 機能 |
+| Screen | Features |
 | --- | --- |
-| 一覧 | 内蔵チャンネル一覧、名前・ハンドル・メモで検索、ジャンル絞り込み（ゆっくり実況 / VTuber / 切り抜き / 実況）、お気に入りのみ表示 |
-| 詳細 | ジャンル、グループ、特徴メモ、収録プレイリスト本数、YouTubeプレイリストを開く外部リンク（Intent）、お気に入り登録／解除 |
+| List | Bundled channel list, search by name/handle/note, genre filter (yukkuri commentary / VTuber / clips / gameplay), favorites-only view |
+| Detail | Genre, group, feature notes, number of videos in the bundled playlist, external link to open the YouTube playlist (Intent), add/remove favorite |
 
-## 内蔵データ
+## Bundled data
 
-指示で列挙された 16 チャンネル（メイン6 + ゆっくり実況発掘5 + VTuber発掘5）を収録する。当初「17チャンネル」とされたが、列挙分は 16 であり、創作で水増しはしていない。
+Contains the 16 channels specified for the app (6 main + 5 yukkuri-commentary finds + 5 VTuber finds).
+It was originally described as 17 channels, but the enumerated list has 16, and nothing was invented to pad it.
 
-- メイン: ほらホラー（41本）、ホワイト（44本）、キヨ 切り抜き @kiyo_kirimoji（40本）、アスモ（43本）、あまみん／旧名 雨水（42本）、ziggle / Ziggru（41本）— 本数は個人別プレイリストの収録本数
-- ゆっくり実況 発掘: asdfgame、ゆっくりクウカイと言う名の生命体、ふつうのくま、カモロコ、あまポン（共通プレイリスト `PLGgTnw4klxA0`）
-- VTuber 発掘: chibidoki、一ノ瀬うるは、珠乃井ナナ、ズズちゃんねる、ローレン・イロアス（共通プレイリスト `PLCejRPUcdxaI`）
+- Main: ほらホラー (41), ホワイト (44), キヨ 切り抜き @kiyo_kirimoji (40), アスモ (43), あまみん / formerly 雨水 (42), ziggle / Ziggru (41) — counts are videos in each personal playlist
+- Yukkuri-commentary finds: asdfgame, ゆっくりクウカイと言う名の生命体, ふつうのくま, カモロコ, あまポン (shared playlist `PLGgTnw4klxA0`)
+- VTuber finds: chibidoki, 一ノ瀬うるは, 珠乃井ナナ, ズズちゃんねる, ローレン・イロアス (shared playlist `PLCejRPUcdxaI`)
 
-不確かな特徴は書かず、メモが無いチャンネルは詳細で「メモなし」と表示する。
+Uncertain details are not written up; channels without a note show "no note" on the detail screen.
 
-## 設定と保存先
+## Settings and storage
 
-| 保存先 | キー | 内容 |
+| Storage | Key | Contents |
 | --- | --- | --- |
-| SharedPreferences `favorites` | `favorite_ids` | お気に入りチャンネルの ID 集合 |
+| SharedPreferences `favorites` | `favorite_ids` | Set of favorite channel IDs |
 
-## 権限
+## Permissions
 
-権限は一切要求しない。インターネット権限も付けていない（完全オフライン）。プレイリストは外部の YouTube アプリ／ブラウザで開く。
+No permissions are requested, including no Internet permission (fully offline).
+Playlists open in the external YouTube app/browser.
 
-## ビルド
+## Building
 
 ```bash
-./build.sh              # 単体テスト → APK ビルド → 署名 → dist/youtsube.apk
-./build.sh --skip-tests # テストを省略
+./build.sh              # unit tests -> APK build -> signing -> dist/youtsube.apk
+./build.sh --skip-tests # skip tests
 ```
 
-Windows では `build.bat`（Git Bash / WSL 経由で `build.sh` を実行する）。
+On Windows, use `build.bat` (runs `build.sh` via Git Bash / WSL).
 
-- ツールチェーン: JDK 21、Kotlin コンパイラ 2.0.21（`~/workspace/tools/kotlin` 等、`tools/kotlin-env.sh` が解決）、Android SDK（platform android-34 / build-tools 34.0.0）
-- 依存ライブラリは無し（Android 標準 + Kotlin 標準ライブラリのみ）。単体 R8 8.7.18 の D8 で dex 化する（`tools/r8-8.7.18.jar`、リポジトリには含めず CI で取得）
-- 署名: 既定は同梱の `debug.keystore`。自分の鍵で署名する場合は環境変数で指定する（値はファイルに書かない）
+- Toolchain: JDK 21, Kotlin compiler 2.0.21, Android SDK (platform android-34 / build-tools 34.0.0)
+- No library dependencies (Android standard + Kotlin standard library only). Dexing uses standalone R8 8.7.18's D8 (`tools/r8-8.7.18.jar`, not included in the repository; fetched in CI)
+- Signing: bundled `debug.keystore` by default. Specify your own key via environment variables (never write values into files)
 
-| 環境変数 | 内容 |
+| Environment variable | Meaning |
 | --- | --- |
-| `YOUTSUBE_KEYSTORE` / `RELEASE_KEYSTORE` | 鍵ストアのパス |
-| `YOUTSUBE_KEYSTORE_PASS` / `RELEASE_KEYSTORE_PASS` | 鍵ストアのパスワード |
-| `YOUTSUBE_KEY_ALIAS` / `RELEASE_KEY_ALIAS` | 鍵のエイリアス（既定 `androiddebugkey`） |
-| `YOUTSUBE_KEY_PASS` / `RELEASE_KEY_PASS` | 鍵のパスワード（既定はストアと同じ） |
+| `YOUTSUBE_KEYSTORE` / `RELEASE_KEYSTORE` | Keystore path |
+| `YOUTSUBE_KEYSTORE_PASS` / `RELEASE_KEYSTORE_PASS` | Keystore password |
+| `YOUTSUBE_KEY_ALIAS` / `RELEASE_KEY_ALIAS` | Key alias (default `androiddebugkey`) |
+| `YOUTSUBE_KEY_PASS` / `RELEASE_KEY_PASS` | Key password (defaults to the store password) |
 
-## 既知の制限
+## Known limitations
 
-- 実機での動作確認は未実施（表示・お気に入り保存・外部リンク起動は端末依存）
-- チャンネル情報は内蔵データのみで、アプリ内での追加・編集・自動更新はできない
-- 既定の署名はデバッグ鍵のため、配布時は環境変数で自分の鍵を指定する
+- Not yet verified on a real device (display, favorite persistence, and external-link launching are device-dependent)
+- Channel data is bundled only; it cannot be added, edited, or auto-updated in the app
+- Default signing uses a debug key; specify your own key via environment variables for distribution
+
+## License
+
+[MIT License](LICENSE).
