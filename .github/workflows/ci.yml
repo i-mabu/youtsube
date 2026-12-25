@@ -1,32 +1,34 @@
 name: CI
 
-# 🧪 Lightweight CI: one job that runs the JVM unit tests and the offline
-# manual APK build, then verifies the APK badging. Runs on pushes to main
-# and on pull requests; documentation-only changes are skipped.
+# 🧪 軽量CI: JVM単体テストとオフライン手動APKビルドを行い、APKの
+# badgingを検証する。mainへのpushとPRで常に実行する（文書のみの変更でも
+# スキップしない。必須チェックが未実行のまま素通りするのを防ぐ）。
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore:
-      - '**.md'
   pull_request:
     branches: [main]
-    paths-ignore:
-      - '**.md'
 
 permissions:
   contents: read
 
+# 💡 キャンセルはPRのみ。mainへのpushは最後まで検証する
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # 🔐 秘密情報スキャン（検出値はログへ出さず場所と種別のみ）
+      - name: Secret scan
+        run: python3 scripts/check-secrets.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -44,7 +46,10 @@ jobs:
       - name: Run unit tests (pure logic, no network)
         run: |
           chmod +x tests/run-tests.sh build-apk.sh build.sh
-          ./tests/run-tests.sh
+          set -o pipefail
+          ./tests/run-tests.sh | tee /tmp/test.log
+          # 🧪 テスト0件のまま成功扱いになるのを防ぐ
+          grep -Eq 'ALL TESTS PASSED: [1-9][0-9]* checks' /tmp/test.log
       - name: Install Android SDK packages
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
@@ -58,8 +63,14 @@ jobs:
           BADGING="$("$ANDROID_HOME/build-tools/34.0.0/aapt2" dump badging dist/youtsube.apk)"
           echo "$BADGING" | head -5
           echo "$BADGING" | grep -q "name='jp.mabu.youtsube'"
-          echo "$BADGING" | grep -q "versionCode='1'"
-          echo "$BADGING" | grep -q "versionName='1.0.0'"
+          # 💡 版はManifestから導出する（版上げ時にCI側の書き換え漏れで落ちない）
+          VER_NAME="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' app/src/main/AndroidManifest.xml | head -1)"
+          VER_CODE="$(sed -n 's/.*android:versionCode="\([^"]*\)".*/\1/p' app/src/main/AndroidManifest.xml | head -1)"
+          echo "$VER_NAME" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'
+          echo "$VER_CODE" | grep -Eq '^[1-9][0-9]*$'
+          test -s dist/youtsube.apk
+          echo "$BADGING" | grep -q "versionCode='$VER_CODE'"
+          echo "$BADGING" | grep -q "versionName='$VER_NAME'"
           unzip -l dist/youtsube.apk | grep -q "classes.dex"
           export PATH="$JAVA_HOME/bin:$PATH"
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify dist/youtsube.apk

@@ -2,7 +2,17 @@
 # 🧪 ようつべの純ロジック単体テスト (Kotlin をコンパイルして JVM で実行する)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export JAVA_HOME="${JAVA_HOME:-$HOME/workspace/tools/jdk-21}"
+# ⚙️ JAVA_HOMEが未設定・無効なら共有JDK、次にPATH上のjavaへ退避する
+if [ ! -x "${JAVA_HOME:-}/bin/java" ]; then
+    if [ -x "$HOME/workspace/tools/jdk21/bin/java" ]; then
+        JAVA_HOME="$HOME/workspace/tools/jdk21"
+    elif [ -x "$HOME/workspace/tools/jdk-21/bin/java" ]; then
+        JAVA_HOME="$HOME/workspace/tools/jdk-21"
+    elif command -v java >/dev/null 2>&1; then
+        JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")"
+    fi
+    export JAVA_HOME
+fi
 JAVA_BIN="$JAVA_HOME/bin/java"
 export PATH="$JAVA_HOME/bin:$PATH"
 

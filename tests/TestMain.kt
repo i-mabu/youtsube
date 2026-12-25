@@ -38,6 +38,8 @@ object TestMain {
         verify(Channels.findById("ziggle")?.playlistUrl() ==
             "https://www.youtube.com/playlist?list=PLagqVHUZHjOg", "プレイリストURL")
 
+        // 🧪 検証が1件も実行されずに成功扱いになるのを防ぐ
+        if (passed == 0) throw AssertionError("FAILED: no checks were executed")
         println("ALL TESTS PASSED: $passed checks")
     }
 }

@@ -22,17 +22,28 @@ on:
 permissions:
   contents: read
 
+# 💡 同じタグのReleaseを同時に作らない（キャンセルはせず直列化する）
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      # 🔐 秘密情報スキャン（検出値はログへ出さず場所と種別のみ）
+      - name: 秘密情報スキャン
+        shell: bash
+        run: python3 scripts/check-secrets.py
       # 💡 タグとAndroidManifest.xmlのversionNameが一致するか確認する
       - name: 版の一致確認
         shell: bash
@@ -41,6 +52,11 @@ jobs:
           ver="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' app/src/main/AndroidManifest.xml | head -1)"
           if [ "$ver" != "$base" ]; then
             echo "::error::タグ $TAG と versionName $ver が一致しません"
+            exit 1
+          fi
+          code="$(sed -n 's/.*android:versionCode="\([^"]*\)".*/\1/p' app/src/main/AndroidManifest.xml | head -1)"
+          if ! echo "$code" | grep -Eq '^[1-9][0-9]*$'; then
+            echo "::error::versionCode が正の整数ではありません"
             exit 1
           fi
 
@@ -84,7 +100,11 @@ jobs:
       # 🧪 単体テスト
       - name: テスト
         shell: bash
-        run: ./tests/run-tests.sh
+        run: |
+          set -o pipefail
+          ./tests/run-tests.sh | tee /tmp/test.log
+          # 🧪 テスト0件のまま公開されるのを防ぐ
+          grep -Eq 'ALL TESTS PASSED: [1-9][0-9]* checks' /tmp/test.log
 
       # 🏗️ APKをビルドして署名を検証する
       - name: APKのビルド
@@ -95,7 +115,13 @@ jobs:
           RELEASE_KEY_PASS: ${{ secrets.RELEASE_KEY_PASS }}
         run: |
           ANDROID_SDK_ROOT="$ANDROID_HOME" ./build-apk.sh
+          test -s dist/youtsube.apk
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify dist/youtsube.apk
+          # 💡 成果物の版がタグと一致し、classes.dexを含むことを確認する
+          base="${TAG#v}"; base="${base%%-*}"
+          BADGING="$("$ANDROID_HOME/build-tools/34.0.0/aapt2" dump badging dist/youtsube.apk)"
+          echo "$BADGING" | grep -q "versionName='$base'"
+          unzip -l dist/youtsube.apk | grep -q "classes.dex"
 
       # 📦 APKを成果物名の形式に揃える
       - name: 成果物の梱包
@@ -104,6 +130,7 @@ jobs:
           base="${TAG#v}"; base="${base%%-*}"
           mkdir -p release-assets
           cp dist/youtsube.apk "release-assets/youtsube-${base}.apk"
+          test -s "release-assets/youtsube-${base}.apk"
       # 📝 Release本文を作る（先頭に実機確認・本番反映を明記し、CHANGELOG該当節を転記）
       - name: Release本文の生成
         shell: bash
@@ -118,8 +145,8 @@ jobs:
           base = tag.lstrip("v").split("-")[0]
           text = open("CHANGELOG.md", encoding="utf-8").read()
           m = re.search(rf"^## v?{re.escape(base)}(?:\s|（|$).*?\n(.*?)(?=^## |\Z)", text, re.M | re.S)
-          if not m:
-              sys.exit(f"CHANGELOG.md に v{base} の節がありません")
+          if not m or not m.group(1).strip():
+              sys.exit(f"CHANGELOG.md に v{base} の節がありません（空の節も不可）")
           lines = ["実機確認: 未実施", "本番反映: 対象外（配布物のみ）"]
           extra = os.environ.get("EXTRA_NOTES", "").strip()
           if extra:
@@ -139,6 +166,8 @@ jobs:
               if p.name == "SHA256SUMS":
                   continue
               lines.append(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}")
+          if not lines:
+              sys.exit("成果物がありません（SHA256SUMSだけのReleaseは作らない）")
           (assets / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="utf-8")
           print("\n".join(lines))
           PY

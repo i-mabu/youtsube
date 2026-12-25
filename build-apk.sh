@@ -4,13 +4,23 @@
 # 依存ライブラリは無し（Android 標準 View + Kotlin 標準ライブラリのみ）のため、
 # Compose 版より工程が少ない。
 #
-# 💡 必要環境: JDK 21 (~/workspace/tools/jdk-21)、Kotlin 2.0.21
+# 💡 必要環境: JDK 21 (~/workspace/tools/jdk21 等)、Kotlin 2.0.21
 #           (tools/kotlin-env.sh が解決)、Android SDK (platforms;android-34 /
 #           build-tools;34.0.0、ANDROID_SDK_ROOT / ANDROID_HOME で上書き可)
 set -euo pipefail
 cd "$(dirname "$0")"
 export LANG="${LANG:-C.UTF-8}" LC_ALL="${LC_ALL:-C.UTF-8}"
-export JAVA_HOME="${JAVA_HOME:-$HOME/workspace/tools/jdk-21}"
+# ⚙️ JAVA_HOMEが未設定・無効なら共有JDK、次にPATH上のjavaへ退避する
+if [ ! -x "${JAVA_HOME:-}/bin/java" ]; then
+    if [ -x "$HOME/workspace/tools/jdk21/bin/java" ]; then
+        JAVA_HOME="$HOME/workspace/tools/jdk21"
+    elif [ -x "$HOME/workspace/tools/jdk-21/bin/java" ]; then
+        JAVA_HOME="$HOME/workspace/tools/jdk-21"
+    elif command -v java >/dev/null 2>&1; then
+        JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")"
+    fi
+    export JAVA_HOME
+fi
 export PATH="$JAVA_HOME/bin:$PATH"
 
 . "$(dirname "$0")/tools/kotlin-env.sh"
