@@ -78,7 +78,7 @@ cp "$WORK/app-unsigned.apk" "$WORK/app-with-dex.apk"
 ( cd "$WORK/dex" && zip -q -uj ../app-with-dex.apk classes*.dex )
 "$BUILD_TOOLS/zipalign" -f -p 4 "$WORK/app-with-dex.apk" "$WORK/app-aligned.apk"
 
-# 🔐 署名: 既定は同梱の debug.keystore (無ければ自動生成)。
+# 🔐 署名: ローカル既定は debug.keystore (無ければ自動生成、git管理外)。配布は正式鍵を環境変数で指定する。
 # 自分の鍵で署名する場合は環境変数で指定する (値はファイルに書かない):
 #   YOUTSUBE_KEYSTORE / YOUTSUBE_KEYSTORE_PASS / YOUTSUBE_KEY_ALIAS / YOUTSUBE_KEY_PASS
 #   (RELEASE_KEYSTORE / RELEASE_KEYSTORE_PASS / RELEASE_KEY_ALIAS / RELEASE_KEY_PASS も可)

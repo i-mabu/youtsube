@@ -6,9 +6,9 @@ import re
 import subprocess
 import sys
 
-# 📌 ルートと、意図的に追跡を許可するファイル（署名継続用のデバッグキーストアのみ）
+# 📌 ルートと、意図的に追跡を許可するファイル（現状なし。署名鍵は追跡しない）
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ALLOWED_TRACKED = {"debug.keystore"}
+ALLOWED_TRACKED = set()
 
 # 🔎 検出パターン（種別名と正規表現。マッチした値そのものは出力しない）
 PATTERNS = [

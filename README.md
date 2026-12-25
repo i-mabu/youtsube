@@ -55,7 +55,7 @@ On Windows, use `build.bat` (runs `build.sh` via Git Bash / WSL).
 
 - Toolchain: JDK 21, Kotlin compiler 2.0.21, Android SDK (platform android-34 / build-tools 34.0.0)
 - No library dependencies (Android standard + Kotlin standard library only). Dexing uses standalone R8 8.7.18's D8 (`tools/r8-8.7.18.jar`, not included in the repository; fetched in CI)
-- Signing: bundled `debug.keystore` by default. Specify your own key via environment variables (never write values into files)
+- Signing: releases use the official release key (certificate SHA-256: `10:D1:EC:1A:2C:1A:F5:F9:E5:9E:E4:4D:97:FE:A4:73:41:D6:02:67:34:C6:6F:F4:6E:33:C7:73:F2:42:89:8F`). Local builds default to a locally generated debug key (not tracked in git). Specify your own key via environment variables (never write values into files). The old debug key remains in git history, so verify releases against the fingerprint above
 
 | Environment variable | Meaning |
 | --- | --- |
@@ -68,7 +68,7 @@ On Windows, use `build.bat` (runs `build.sh` via Git Bash / WSL).
 
 - Not yet verified on a real device (display, favorite persistence, and external-link launching are device-dependent)
 - Channel data is bundled only; it cannot be added, edited, or auto-updated in the app
-- Default signing uses a debug key; specify your own key via environment variables for distribution
+- Local builds default to a debug key; specify the release key via environment variables for distribution (the Release workflow fails without it)
 
 ## License
 

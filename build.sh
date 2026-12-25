@@ -3,7 +3,7 @@
 # 単体テスト → APK ビルド → 成果物表示 を 1 コマンドで行う: ./build.sh
 #   --skip-tests : テストを省略して APK ビルドだけを行う
 #
-# 🔐 署名: 既定はリポジトリ同梱の debug.keystore。自分の鍵で署名する場合は
+# 🔐 署名: ローカル既定は自動生成の debug.keystore（git管理外）。配布は正式鍵を環境変数で指定する。自分の鍵で署名する場合は
 # 環境変数 YOUTSUBE_KEYSTORE 等で指定する (build-apk.sh のヘッダー参照)。
 set -euo pipefail
 cd "$(dirname "$0")"
