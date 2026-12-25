@@ -1,3 +1,4 @@
+# 📌 依存更新はPRで提案し、CIが通ったものだけ取り込む
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -10,3 +11,8 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
