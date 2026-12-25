@@ -83,7 +83,7 @@ jobs:
           echo "58366f77067207c39a17d469de7b05701d2877212a9c55201bcb0af43e59e903  tools/r8-8.7.18.jar" | sha256sum -c -
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
           packages: "platforms;android-34 build-tools;34.0.0"
       # 🔐 正式署名鍵シークレットを復号する（未登録なら配布せず失敗させる）
