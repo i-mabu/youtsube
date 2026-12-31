@@ -1,75 +1,71 @@
-# Youtsube
+# ようつべ
 
-[English](README.md) | [日本語](README.ja.md)
+[日本語](README.md) | [English](README.en.md)
 
-| Item | Detail |
+
+| 項目 | 内容 |
 | --- | --- |
-| Version | v1.0.0 |
-| Status | First release complete (build verified; not yet tested on a real device) |
-| Package | `jp.mabu.youtsube` |
-| Runs on | Android devices (local app, minSdk 26 / targetSdk 34) |
-| Implementation | Kotlin 2.0.21 + Android standard Views (manual build, no Gradle) |
+| バージョン | v1.0.0 |
+| 状態 | ✅ 初版完成（ビルド検証済み、実機確認は未実施） |
+| パッケージ | `jp.mabu.youtsube` |
+| 稼働先 | Android 端末（ローカルアプリ、minSdk 26 / targetSdk 34） |
+| 実装 | Kotlin 2.0.21 + Android 標準 View（手動ビルド、Gradle 不使用） |
 
-An offline app for browsing YouTuber information, aimed at general YouTubers
-(mainly yukkuri-commentary and horror-game streamers); it is separate from the VTuber-only app.
-It makes no network requests: channel data is bundled in the app and favorites are stored on the device.
-The app UI is in Japanese.
+YouTuber情報をオフラインで見るためのアプリ。一般YouTuber（ゆっくり実況・ホラーゲーム実況中心）が対象で、VTuber専用の別アプリとは別物。ネットワーク通信は行わず、チャンネル情報はすべてアプリ内蔵データ、お気に入りは端末内に保存する。
 
-## Features
+## 機能
 
-| Screen | Features |
+| 画面 | 機能 |
 | --- | --- |
-| List | Bundled channel list, search by name/handle/note, genre filter (yukkuri commentary / VTuber / clips / gameplay), favorites-only view |
-| Detail | Genre, group, feature notes, number of videos in the bundled playlist, external link to open the YouTube playlist (Intent), add/remove favorite |
+| 一覧 | 内蔵チャンネル一覧、名前・ハンドル・メモで検索、ジャンル絞り込み（ゆっくり実況 / VTuber / 切り抜き / 実況）、お気に入りのみ表示 |
+| 詳細 | ジャンル、グループ、特徴メモ、収録プレイリスト本数、YouTubeプレイリストを開く外部リンク（Intent）、お気に入り登録／解除 |
 
-## Bundled data
+## 内蔵データ
 
-Contains the 16 channels specified for the app (6 main + 5 yukkuri-commentary finds + 5 VTuber finds).
-It was originally described as 17 channels, but the enumerated list has 16, and nothing was invented to pad it.
+指示で列挙された 16 チャンネル（メイン6 + ゆっくり実況発掘5 + VTuber発掘5）を収録する。当初「17チャンネル」とされたが、列挙分は 16 であり、創作で水増しはしていない。
 
-- Main: ほらホラー (41), ホワイト (44), キヨ 切り抜き @kiyo_kirimoji (40), アスモ (43), あまみん / formerly 雨水 (42), ziggle / Ziggru (41) — counts are videos in each personal playlist
-- Yukkuri-commentary finds: asdfgame, ゆっくりクウカイと言う名の生命体, ふつうのくま, カモロコ, あまポン (shared playlist `PLGgTnw4klxA0`)
-- VTuber finds: chibidoki, 一ノ瀬うるは, 珠乃井ナナ, ズズちゃんねる, ローレン・イロアス (shared playlist `PLCejRPUcdxaI`)
+- メイン: ほらホラー（41本）、ホワイト（44本）、キヨ 切り抜き @kiyo_kirimoji（40本）、アスモ（43本）、あまみん／旧名 雨水（42本）、ziggle / Ziggru（41本）— 本数は個人別プレイリストの収録本数
+- ゆっくり実況 発掘: asdfgame、ゆっくりクウカイと言う名の生命体、ふつうのくま、カモロコ、あまポン（共通プレイリスト `PLGgTnw4klxA0`）
+- VTuber 発掘: chibidoki、一ノ瀬うるは、珠乃井ナナ、ズズちゃんねる、ローレン・イロアス（共通プレイリスト `PLCejRPUcdxaI`）
 
-Uncertain details are not written up; channels without a note show "no note" on the detail screen.
+不確かな特徴は書かず、メモが無いチャンネルは詳細で「メモなし」と表示する。
 
-## Settings and storage
+## 設定と保存先
 
-| Storage | Key | Contents |
+| 保存先 | キー | 内容 |
 | --- | --- | --- |
-| SharedPreferences `favorites` | `favorite_ids` | Set of favorite channel IDs |
+| SharedPreferences `favorites` | `favorite_ids` | お気に入りチャンネルの ID 集合 |
 
-## Permissions
+## 権限
 
-No permissions are requested, including no Internet permission (fully offline).
-Playlists open in the external YouTube app/browser.
+権限は一切要求しない。インターネット権限も付けていない（完全オフライン）。プレイリストは外部の YouTube アプリ／ブラウザで開く。
 
-## Building
+## ビルド
 
 ```bash
-./build.sh              # unit tests -> APK build -> signing -> dist/youtsube.apk
-./build.sh --skip-tests # skip tests
+./build.sh              # 単体テスト → APK ビルド → 署名 → dist/youtsube.apk
+./build.sh --skip-tests # テストを省略
 ```
 
-On Windows, use `build.bat` (runs `build.sh` via Git Bash / WSL).
+Windows では `build.bat`（Git Bash / WSL 経由で `build.sh` を実行する）。
 
-- Toolchain: JDK 21, Kotlin compiler 2.0.21, Android SDK (platform android-34 / build-tools 34.0.0)
-- No library dependencies (Android standard + Kotlin standard library only). Dexing uses standalone R8 8.7.18's D8 (`tools/r8-8.7.18.jar`, not included in the repository; fetched in CI)
-- Signing: releases use the official release key (certificate SHA-256: `10:D1:EC:1A:2C:1A:F5:F9:E5:9E:E4:4D:97:FE:A4:73:41:D6:02:67:34:C6:6F:F4:6E:33:C7:73:F2:42:89:8F`). Local builds default to a locally generated debug key (not tracked in git). Specify your own key via environment variables (never write values into files). The old debug key remains in git history, so verify releases against the fingerprint above
+- ツールチェーン: JDK 21、Kotlin コンパイラ 2.0.21（`~/workspace/tools/kotlin` 等、`tools/kotlin-env.sh` が解決）、Android SDK（platform android-34 / build-tools 34.0.0）
+- 依存ライブラリは無し（Android 標準 + Kotlin 標準ライブラリのみ）。単体 R8 8.7.18 の D8 で dex 化する（`tools/r8-8.7.18.jar`、リポジトリには含めず CI で取得）
+- 署名: 配布物は正式な配布署名鍵（証明書SHA-256: `10:D1:EC:1A:2C:1A:F5:F9:E5:9E:E4:4D:97:FE:A4:73:41:D6:02:67:34:C6:6F:F4:6E:33:C7:73:F2:42:89:8F`）。ローカルビルドの既定は自動生成されるデバッグ鍵（git管理外）。自分の鍵で署名する場合は環境変数で指定する（値はファイルに書かない）。旧版のデバッグ鍵は履歴に残っているため、真正性は上記フィンガープリントで確認する
 
-| Environment variable | Meaning |
+| 環境変数 | 内容 |
 | --- | --- |
-| `YOUTSUBE_KEYSTORE` / `RELEASE_KEYSTORE` | Keystore path |
-| `YOUTSUBE_KEYSTORE_PASS` / `RELEASE_KEYSTORE_PASS` | Keystore password |
-| `YOUTSUBE_KEY_ALIAS` / `RELEASE_KEY_ALIAS` | Key alias (default `androiddebugkey`) |
-| `YOUTSUBE_KEY_PASS` / `RELEASE_KEY_PASS` | Key password (defaults to the store password) |
+| `YOUTSUBE_KEYSTORE` / `RELEASE_KEYSTORE` | 鍵ストアのパス |
+| `YOUTSUBE_KEYSTORE_PASS` / `RELEASE_KEYSTORE_PASS` | 鍵ストアのパスワード |
+| `YOUTSUBE_KEY_ALIAS` / `RELEASE_KEY_ALIAS` | 鍵のエイリアス（既定 `androiddebugkey`） |
+| `YOUTSUBE_KEY_PASS` / `RELEASE_KEY_PASS` | 鍵のパスワード（既定はストアと同じ） |
 
-## Known limitations
+## 既知の制限
 
-- Not yet verified on a real device (display, favorite persistence, and external-link launching are device-dependent)
-- Channel data is bundled only; it cannot be added, edited, or auto-updated in the app
-- Local builds default to a debug key; specify the release key via environment variables for distribution (the Release workflow fails without it)
+- 実機での動作確認は未実施（表示・お気に入り保存・外部リンク起動は端末依存）
+- チャンネル情報は内蔵データのみで、アプリ内での追加・編集・自動更新はできない
+- ローカルビルドの既定署名はデバッグ鍵のため、配布時は環境変数で正式鍵を指定する（Releaseワークフローは鍵未登録なら失敗する）
 
-## License
+## ライセンス
 
-[MIT License](LICENSE).
+[MIT License](LICENSE) です。
